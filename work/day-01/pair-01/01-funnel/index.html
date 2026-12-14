@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Заявки · Аналитика</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182b43;background:#f4f7fb;font:17px/1.48 system-ui}header{font:600 14px/1.5 system-ui;color:#b8e4ff;letter-spacing:.08em;padding:19px max(24px,calc((100% - 1020px)/2));background:#0d223e}main{max-width:1076px;padding:0 28px;margin:26px auto 0}h1{font-size:30px;letter-spacing:-.03em;margin:0 0 12px}h2{font-size:20px;margin:0 0 12px}p{margin:10px 0 18px}article{display:grid;grid-template-columns:1fr 1.14fr;gap:18px}section{background:white;border:1px solid #d5deea;border-radius:9px;padding:21px;min-width:0}button,input,select{font:inherit;border:1px solid #aebed4;background:#fff;color:inherit;padding:9px 13px;border-radius:5px;max-width:100%}button{cursor:pointer;background:#1757bc;color:white;border:0;margin:6px 6px 9px 0;font-weight:600}button:disabled{background:#e2e8f1;color:#566578}#reset,#clear{background:#e6eeff;color:#154387}input,select{display:block;width:100%;margin:5px 0 13px}pre,output{overflow-wrap:anywhere;white-space:pre-wrap;display:block;padding:13px;background:#eff4fa;color:#1b3655;border-left:3px solid #3772cc;margin:8px 0 15px;font:16px/1.55 ui-monospace,monospace}small{font-size:14px;color:#425673}#msg{color:#144d77;font-weight:600}@media(max-width:720px){article{display:block}main{padding:0 14px}section{margin-bottom:10px}}
+</style>
+<header>РПО &nbsp; / &nbsp; ВЕБ-АНАЛИТИКА &nbsp; / &nbsp; СТЕНД 01</header><main><h1>Бронирование сеанса</h1><p>Запись на бесплатный сеанс. Введите вымышленный псевдоним. После обновления страницы журнал и записи исчезнут.</p>
+<article><section><h2>Форма бронирования</h2><button id="open">Записаться</button><form hidden><label>Псевдоним<input maxlength=20 autocomplete=off placeholder="test-01"></label><label>Сценарий<select><option>Места есть</option><option>Места закончились</option><option>Сбой счётчика</option></select></label><button id="send">Подтвердить</button></form><p id="msg" role="status"></p><button id="reset">Новый визит</button></section>
+<section><h2>Журнал событий</h2><pre></pre><h2>Реестр заявок</h2><output></output><small>Записи хранятся в этой вкладке. События отмечены локальными запросами к collect.gif.</small></section></article></main>
+<script>
+const $=s=>document.querySelector(s),f=$('form'),nameField=$('input');let visit=0,events=[],rows=[],started=false;
+function log(e){events.push('V'+visit+'  '+e);$('pre').textContent=events.join('\n');new Image().src='collect.gif?visit='+visit+'&en='+e+'&n='+events.length}
+function begin(){visit++;f.reset();f.hidden=true;started=false;$('#open').disabled=false;$('#send').disabled=false;$('#msg').textContent='';log('page_view');$('output').textContent=rows.join('\n')||'Пока пусто'}
+$('#open').onclick=()=>{log('cta_click');f.hidden=false;$('#open').disabled=true;nameField.focus()}
+nameField.oninput=()=>{if(!started&&nameField.value.trim()){log('form_start');started=true}}
+f.onsubmit=e=>{e.preventDefault();if(!nameField.value.trim())return $('#msg').textContent='Заполните псевдоним';const mode=$('select').selectedIndex;if(mode===1){log('form_error');$('#msg').textContent='Свободных мест нет';return}
+const id='R'+(rows.length+1);rows.push(id+'  V'+visit+'  '+nameField.value.trim()+'  принято');$('output').textContent=rows.join('\n');$('#msg').textContent='Запись подтверждена · '+id;$('#send').disabled=true;if(mode!==2)log('generate_lead')}
+$('#reset').onclick=begin;begin()
+</script></html>

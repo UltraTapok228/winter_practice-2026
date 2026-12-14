@@ -1,0 +1,11 @@
+ОП.03 · Пара 2. UTM-метки
+3 курс — https://algorthimization-course-vvodnoe.vercel.app/praktika-2026/day-01/pair-02.html
+4 курс — https://algorthimization-course-vvodnoe.vercel.app/praktika-2026/day-01-4/pair-02.html
+
+Исправьте шесть адресов. Откройте два приглашения и воспроизведите потерю источника.
+
+Распакуйте архив. Сохраните копию links.csv как fixed.csv. Исправьте таблицу и выберите её на странице занятия. Ссылки A и B попадут в отчёт автоматически. Для проверки заявок откройте index.html.
+
+Скачайте на странице заполненный отчёт или заполните report-02.md в текстовом редакторе.
+Приложения — fixed.csv, source.png, missing.png.
+Загрузите результат в work/day-01/pair-02 своей копии репозитория.

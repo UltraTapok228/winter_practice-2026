@@ -1,0 +1,7 @@
+id,source,url
+A,telegram,https://example.com/?utm_source=Telegram&utm_medium=social&utm_campaign=winter_post
+B,vk,https://example.com/?utm_sorce=vk&utm_medium=social&utm_campaign=winter_post
+C,telegram,https://example.com/#utm_source=telegram&utm_medium=social&utm_campaign=winter_post
+D,vk,https://example.com/?utm_source=vkutm_medium=social&utm_campaign=winter_post
+E,telegram,https://example.com/?utm_source=telegram&utm_medium=social&utm_campaign=winter__post
+F,vk,https://example.com/?utm_source=vk&utm_source=telegram&utm_medium=social&utm_campaign=winter_post
