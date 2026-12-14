@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дежурный зимней почты</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:30px 18px;font:17px/1.5 system-ui;background:#fcf7e9;color:#13453f}h1{font:2.4em Georgia}button,input,select{font:inherit;padding:6px;max-width:100%}button{background:#154c44;color:white;cursor:pointer}label{display:block;margin:10px 0}article{padding:10px 0;border-top:1px solid #ccc}strong{color:#862c1f}#message{font-weight:bold}output{display:block}
+</style>
+<h1>Зимняя почта</h1>
+<label>Склад <input type="file" id="stock" accept=".json"></label>
+<label>Письма <input type="file" id="orders" accept=".json"></label>
+<label>Дополнительная партия <input type="file" id="extra" accept=".json"></label>
+<button id="go">Пересчитать очередь</button>
+<p id="message" role="status"></p><output id="totals"></output><output id="balance"></output>
+<label>Поиск <input id="query" placeholder="Номер, получатель, адрес"></label>
+<label>Статус <select id="state"><option value="">Все</option><option>Готово</option><option>Уточнить</option><option>Дефицит</option><option>Повтор</option></select></label>
+<p id="count"></p><div id="rows"></div>
+<script>
+const $=id=>document.getElementById(id);
+let result=[];
+function processQueue(orders,stock){
+  const remaining={...stock};
+  // TODO 1. Обойдите заказы по порядку. Добавьте status и reason к каждой копии.
+  // Уменьшайте remaining только после подтверждения заказа.
+  return {rows:orders.map(o=>({...o,status:'Не разобрано',reason:'Правила ещё не подключены'})),remaining};
+}
+function matches(row,query,state){
+  // TODO 2. Совместите поиск и фильтр. Не меняйте результаты расчёта склада.
+  return true;
+}
+function render(){
+  const target=$('rows'),query=$('query').value.trim().toLowerCase(),state=$('state').value;
+  const list=result.filter(r=>matches(r,query,state));
+  $('count').textContent='На экране '+list.length+' из '+result.length;
+  target.replaceChildren();
+  for(const row of list){
+    const article=document.createElement('article'),title=document.createElement('strong');
+    title.textContent=row.id+' · '+row.customer+' · '+row.status;
+    article.append(title,document.createElement('br'),row.text,document.createElement('br'),row.reason);
+    target.append(article);
+  }
+}
+async function load(id){
+ const file=$(id).files[0];
+ if(!file)throw Error('Выберите склад и основную партию.');
+ return JSON.parse(await file.text());
+}
+$('go').onclick=async()=>{
+  result=[];$('totals').textContent='';$('balance').textContent='';render();
+  try{
+    const stock=await load('stock'),main=await load('orders'),more=$('extra').files.length?await load('extra'):[];
+    if(!Array.isArray(main)||!Array.isArray(more))throw Error('Файл писем должен содержать массив.');
+    const orders=main.concat(more);
+    // TODO 3. Проверьте входные данные до первого списания.
+    const {rows,remaining}=processQueue(orders,stock);
+    result=rows;
+    $('message').textContent='Получено писем: '+orders.length;
+    $('balance').textContent='Остатки · '+JSON.stringify(remaining);
+    // TODO 4. Покажите сводку по четырём статусам в totals.
+    render();
+  }catch(error){$('message').textContent='Ошибка. '+error.message}
+};
+$('query').oninput=render;$('state').onchange=render;
+</script></html>

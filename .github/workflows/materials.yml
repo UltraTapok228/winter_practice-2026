@@ -1,0 +1,43 @@
+name: Обновить материалы
+on:
+  schedule:
+    - cron: '0 3 * * *'  # 06:00 Москва
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/materials.yml'
+      - '.github/sync.py'
+
+permissions:
+  contents: write
+concurrency:
+  group: winter-materials
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Проверить обновления
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -eu
+          git fetch --no-tags https://github.com/MaximBytecamp/winter-practice-2026-template.git refs/heads/main
+          python3 .github/sync.py
+          if git diff --cached --quiet; then
+            echo 'Новых материалов нет'
+            exit 0
+          fi
+          if [ "$GITHUB_REPOSITORY" = "MaximBytecamp/winter-practice-2026-template" ]; then
+            echo 'Шаблон обновляется преподавателем'
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Обновить материалы практики"
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"

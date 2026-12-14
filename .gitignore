@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.pem
+*.key
+**/.obsidian/
+**/.opencode/
+**/node_modules/
+**/__pycache__/
+*.log
