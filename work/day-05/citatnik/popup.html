@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Цитатник</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header><img src="icon.png" width="36" alt="">Цитатник</header>
+  <label>Цитата
+    <textarea id="quote" rows="3" maxlength="400"
+      placeholder="Можно вставить текст вручную"></textarea>
+  </label>
+  <button id="save">Сохранить</button>
+  <p id="status" role="status"></p>
+  <h2>Мои цитаты <span id="count"></span></h2>
+  <div id="list"></div>
+</body>
+</html>
