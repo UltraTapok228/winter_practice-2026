@@ -18,3 +18,14 @@ article { background: white; padding: 12px; margin-top: 8px;
   border-radius: 10px; overflow-wrap: anywhere }
 small { display: block; color: #666184; margin: 6px 0 }
 article button { padding: 3px 9px; font-size: 12px; width: auto }
+
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.filters input { grid-column: 1 / -1 }
+.filters button { font-size: 13px; padding: 6px }
+button[aria-pressed=true] { background: #d2ff79; color: #242046 }
+article button { margin-right: 7px }
+#list { max-height: 192px; overflow-y: auto }
+header { font-size: 20px; margin-bottom: 9px }
+label { margin: 6px 0 }
+input, textarea, button { padding: 6px 9px }
+h2 { margin: 10px 0 }
