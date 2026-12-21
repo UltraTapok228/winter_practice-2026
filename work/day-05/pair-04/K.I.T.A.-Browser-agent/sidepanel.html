@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K.I.T.A. Side Panel</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Шапка -->
+    <header class="header">
+      <div class="brand">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="brand-title">K.I.T.A.</span>
+        <span class="brand-sub">// BROWSER</span>
+      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="chat" title="Чат">Чат</button>
+        <button class="tab-btn" data-tab="notes" title="Заметки">Заметки</button>
+        <button class="tab-btn" data-tab="settings" title="Настройки">⚙</button>
+      </nav>
+    </header>
+
+    <!-- Плашка, если ключ Groq не задан -->
+    <div class="key-banner hidden" id="key-banner">
+      <div class="key-banner-text">
+        <strong>Нужен Groq API Key.</strong> Ключ хранится только локально в браузере и никуда не передаётся, кроме Groq API.
+      </div>
+      <button class="btn-accent btn-sm" id="open-settings-from-banner">Ввести ключ</button>
+    </div>
+
+    <!-- ВКЛАДКА: ЧАТ -->
+    <main class="view active" id="view-chat">
+      <!-- Панель контекста страницы -->
+      <div class="context-bar">
+        <label class="toggle-wrap" title="Прикреплять текст текущей вкладки к сообщению">
+          <input type="checkbox" id="include-page-toggle" />
+          <span class="toggle-label">Учитывать страницу</span>
+        </label>
+        <div class="quick-actions">
+          <button class="btn-chip" id="btn-summarize">Сводка страницы</button>
+          <button class="btn-chip" id="btn-selection">Разобрать выделение</button>
+          <button class="btn-icon" id="btn-clear-chat" title="Очистить историю чата">🗑</button>
+        </div>
+      </div>
+
+      <!-- Лента сообщений -->
+      <section class="chat-feed" id="chat-feed"></section>
+
+      <!-- Поле ввода -->
+      <form class="chat-form" id="chat-form">
+        <textarea
+          id="chat-input"
+          rows="2"
+          placeholder="Написать Ките... (Enter — отправить, Shift+Enter — перенос)"
+        ></textarea>
+        <button type="submit" class="btn-send" id="btn-send" title="Отправить">↑</button>
+      </form>
+    </main>
+
+    <!-- ВКЛАДКА: ЗАМЕТКИ -->
+    <main class="view" id="view-notes">
+      <div class="panel-head">
+        <h2>Сохранённые выдержки</h2>
+        <div class="panel-actions">
+          <button class="btn-chip" id="btn-save-selection-note">+ Из выделения</button>
+          <button class="btn-chip" id="btn-export-md">Экспорт .md</button>
+        </div>
+      </div>
+      <div class="notes-list" id="notes-list"></div>
+    </main>
+
+    <!-- ВКЛАДКА: НАСТРОЙКИ -->
+    <main class="view" id="view-settings">
+      <div class="panel-head">
+        <h2>Настройки K.I.T.A.</h2>
+      </div>
+      <form class="settings-form" id="settings-form">
+        <label class="field">
+          <span>Groq API Key</span>
+          <input type="password" id="cfg-api-key" placeholder="gsk_..." autocomplete="off" />
+          <small>Хранится локально в chrome.storage.local</small>
+        </label>
+
+        <label class="field">
+          <span>ID модели Groq</span>
+          <input type="text" id="cfg-model" placeholder="llama-3.3-70b-versatile" />
+          <small>Например: llama-3.3-70b-versatile, openai/gpt-oss-20b</small>
+        </label>
+
+        <label class="field">
+          <span>Лимит текста страницы (символов)</span>
+          <input type="number" id="cfg-char-limit" min="1000" max="40000" step="1000" />
+        </label>
+
+        <label class="field">
+          <span>Системный промпт K.I.T.A.</span>
+          <textarea id="cfg-system-prompt" rows="7"></textarea>
+        </label>
+
+        <div class="settings-footer">
+          <button type="submit" class="btn-accent">Сохранить</button>
+          <button type="button" class="btn-ghost" id="btn-reset-prompt">Сбросить промпт</button>
+          <span class="save-status" id="save-status"></span>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
