@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:player",
+    "minecraft:item_display",
+    "minecraft:block_display",
+    "minecraft:text_display",
+    "minecraft:marker",
+    "minecraft:item",
+    "minecraft:experience_orb",
+    "minecraft:lightning_bolt",
+    "minecraft:area_effect_cloud",
+    "minecraft:interaction",
+    "minecraft:arrow",
+    "minecraft:spectral_arrow",
+    "minecraft:trident"
+  ]
+}

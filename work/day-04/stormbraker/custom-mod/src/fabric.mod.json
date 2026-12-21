@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "thunder_axe",
+  "version": "1.0.0",
+  "name": "Thunder Axe",
+  "description": "Гром-секира: пробивной бросок с молнией и грозовой вихрь",
+  "authors": ["Максим Глухов"],
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.4",
+    "fabric-api": "*"
+  }
+}
