@@ -266,3 +266,99 @@ action('info', 'Пуск', () => {
   }
   frame = requestAnimationFrame(move)
 })
+
+const weatherURL = 'https://api.open-meteo.com/v1/forecast?' +
+  'latitude=' + theatre[0] + '&longitude=' + theatre[1] +
+  '&hourly=temperature_2m&timezone=Europe%2FMoscow&forecast_days=1'
+
+panel('04 / Погода и сеть', `
+  <button id="weather">Прогноз</button>
+  <input id="limit" type="number" step="1" value="0" aria-label="Порог температуры, °C">
+  <output id="temp">Open-Meteo · МСК</output>
+  <div><canvas id="plot" hidden></canvas></div>`)
+let hours
+
+el('weather').onclick = async () => {
+  el('weather').disabled = true
+  try {
+    hours = (await getJSON(weatherURL)).hourly
+    el('temp').textContent = hours.time[0].slice(0, 10) +
+      ' · 12:00 · ' + hours.temperature_2m[12] + ' °C · Open-Meteo'
+    if (typeof graph === 'function') graph()
+  } catch (e) { el('temp').textContent = e.message }
+  finally { el('weather').disabled = false }
+}
+
+let chart
+function graph() {
+  if (chart) chart.destroy()
+  el('plot').hidden = false
+  chart = new Chart(el('plot'), {
+    type: 'line',
+    data: {
+      labels: hours.time.map(s => s.slice(11, 16)),
+      datasets: [{
+        label: '°C', data: hours.temperature_2m,
+        borderColor: orange, pointRadius: 2, borderWidth: 2
+      }]
+    },
+    options: {
+      plugins: {legend: {display: false}},
+      scales: {x: {ticks: {maxTicksLimit: 5}}}
+    }
+  })
+}
+
+const center = h3.latLngToCell(...theatre, 10)
+const cells = h3.gridDisk(center, 2)
+const grid = L.layerGroup().addTo(map)
+let off = new Set([center])
+
+panel('Учебная авария', `<button id="reset">Сначала</button>
+  <button id="next">+5 мин</button><output id="stat"></output>`)
+function renderGrid() {
+  grid.clearLayers()
+  for (const id of cells) {
+    L.polygon(h3.cellToBoundary(id), {
+      color: '#172529', weight: 1, fillOpacity: 0.55,
+      fillColor: off.has(id) ? orange : '#9ddca2', interactive: false
+    }).addTo(grid)
+  }
+  el('stat').textContent = 'Без света: ' + off.size + ' из ' + cells.length
+}
+
+el('reset').onclick = () => {
+  off = new Set([center])
+  map.setView(theatre, 16)
+  renderGrid()
+}
+
+el('next').onclick = () => {
+  const next = new Set(off)
+  for (const id of cells) {
+    if (h3.gridDisk(id, 1).some(n => off.has(n))) next.add(id)
+  }
+  off = next
+  renderGrid()
+  const affected = cafes.filter(c =>
+    off.has(h3.latLngToCell(c.lat, c.lon, 10)))
+  el('stat').textContent += cafes.length ?
+    ' · кафе: ' + affected.length : ' · загрузите кафе'
+}
+
+function cold(values, limit = 0) {
+  return values.filter(v => Number.isFinite(v) && v < limit).length
+}
+
+action('temp', 'Часы ниже порога', () => {
+  if (!hours) return
+  const raw = el('limit').value.trim()
+  const limit = raw === '' ? 0 : Number(raw)
+  if (!Number.isFinite(limit)) {
+    el('temp').textContent = 'Некорректный порог'
+    return
+  }
+  const date = hours.time[0].slice(0, 10)
+  el('temp').textContent = date + ' · ниже ' + limit + ' °C: ' +
+    cold(hours.temperature_2m, limit) + ' ч'
+})
