@@ -97,3 +97,92 @@ el('find').onclick = async () => {
   } catch (e) { el('found').textContent = e.message }
   finally { el('find').disabled = false }
 }
+
+async function getJSON(url) {
+  const response = await fetch(url)
+  if (!response.ok) throw Error('HTTP ' + response.status)
+  return response.json()
+}
+
+const query = '[out:json];node[amenity=cafe][name](59.933,30.323,59.943,30.344);out body;'
+const api = 'https://maps.mail.ru/osm/tools/overpass/api/interpreter?data='
+const cafesURL = api + encodeURIComponent(query)
+
+panel('02 / Кафе', `
+  <button id="load">Найти кафе</button>
+  <button id="heat">Плотность</button>
+  <output id="count">Данные OpenStreetMap</output>`)
+let cafes = []
+
+el('load').onclick = async () => {
+  el('load').disabled = true
+  el('count').textContent = 'Ищем…'
+  try {
+    const data = await getJSON(cafesURL)
+    cafes = data.elements
+    el('count').textContent = 'Найдено: ' + cafes.length
+    if (typeof drawCafes === 'function') drawCafes()
+  } catch (e) {
+    el('count').textContent = 'Ошибка: ' + e.message
+  } finally { el('load').disabled = false }
+}
+
+const spots = L.layerGroup().addTo(map)
+let heat
+
+function drawCafes() {
+  spots.clearLayers().addTo(map)
+  if (heat) heat.remove()
+  const points = []
+  for (const cafe of cafes) {
+    const pos = [cafe.lat, cafe.lon]
+    const tag = document.createElement('b')
+    tag.textContent = cafe.tags.name
+    dot(pos, '#2939b6', 5).bindPopup(tag).addTo(spots)
+    points.push(pos)
+  }
+  heat = L.heatLayer(points, {radius: 30, blur: 20, maxZoom: 16})
+}
+
+el('heat').onclick = () => {
+  if (!heat) return
+  if (map.hasLayer(spots)) {
+    spots.remove()
+    heat.addTo(map)
+  } else {
+    heat.remove()
+    spots.addTo(map)
+  }
+}
+
+function action(id, label, fn) {
+  const btn = document.createElement('button')
+  btn.textContent = label
+  btn.onclick = fn
+  el(id).before(btn)
+}
+
+action('count', 'GeoJSON ↓', () => {
+  if (!cafes.length) return
+  const features = cafes.map(c => ({
+    type: 'Feature', properties: {name: c.tags.name},
+    geometry: {type: 'Point', coordinates: [c.lon, c.lat]}
+  }))
+  const data = {type: 'FeatureCollection', features}
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data)]))
+  link.download = 'cafes.geojson'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+})
+
+function nearby(list, center, radius) {
+  return list.filter(c =>
+    map.distance([c.lat, c.lon], center) <= radius
+  ).length
+}
+
+action('count', 'В 300 м', () => {
+  if (!cafes.length) return
+  el('count').textContent = 'В 300 м от музея: ' + nearby(cafes, museum, 300)
+})
