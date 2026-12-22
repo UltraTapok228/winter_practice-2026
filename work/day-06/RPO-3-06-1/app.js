@@ -186,3 +186,83 @@ action('count', 'В 300 м', () => {
   if (!cafes.length) return
   el('count').textContent = 'В 300 м от музея: ' + nearby(cafes, museum, 300)
 })
+
+const routeBase = 'https://router.project-osrm.org/route/v1/driving/'
+const coords = [museum, theatre].map(p =>
+  [...p].reverse().join(',')).join(';')
+const routeURL = routeBase + coords + '?overview=full&geometries=geojson'
+
+panel('03 / Поездка', `
+  <button id="drive">Маршрут А → Б</button>
+  <input id="rate" type="number" min="0" step="1" placeholder="Цена за км, ₽" aria-label="Цена километра">
+  <output id="info">Автомобиль · OSRM</output>
+  <output id="cost"></output>`)
+let trip
+
+const savedRate = localStorage.getItem('kmRate')
+if (savedRate !== null) el('rate').value = savedRate
+
+function showCost() {
+  if (!trip) {
+    el('cost').textContent = ''
+    return
+  }
+  const raw = el('rate').value.trim()
+  if (raw === '') {
+    el('cost').textContent = 'Укажите цену за км'
+    return
+  }
+  const rate = Number(raw)
+  if (Number.isNaN(rate) || rate < 0) {
+    el('cost').textContent = 'Некорректная цена'
+    return
+  }
+  const total = (trip.distance / 1000) * rate
+  el('cost').textContent = 'Стоимость: ' + total.toFixed(2) + ' ₽'
+}
+
+el('rate').oninput = () => {
+  localStorage.setItem('kmRate', el('rate').value.trim())
+  showCost()
+}
+
+el('drive').onclick = async () => {
+  el('drive').disabled = true
+  el('info').textContent = 'Строим…'
+  try {
+    const data = await getJSON(routeURL)
+    if (!data.routes?.length) throw Error('Нет пути')
+    trip = data.routes[0]
+    el('info').textContent = Math.round(trip.distance) + ' м · ' +
+      Math.ceil(trip.duration / 60) + ' мин'
+    showCost()
+    if (typeof paint === 'function') paint()
+  } catch (e) { el('info').textContent = e.message }
+  finally { el('drive').disabled = false }
+}
+
+let road, car, path, frame
+function paint() {
+  cancelAnimationFrame(frame)
+  if (road) road.remove()
+  if (car) car.remove()
+  road = L.geoJSON(trip.geometry, {
+    color: orange, weight: 5
+  }).addTo(map)
+  path = trip.geometry.coordinates.map(([x, y]) => [y, x])
+  car = dot(path[0], '#172529', 10).addTo(map)
+  map.fitBounds(road.getBounds(), {padding: [42, 42], maxZoom: 17})
+}
+
+action('info', 'Пуск', () => {
+  if (!car) return
+  cancelAnimationFrame(frame)
+  const start = performance.now()
+  function move(now) {
+    const t = Math.max(0, Math.min(1, (now - start) / 8000))
+    const i = Math.floor(t * (path.length - 1))
+    car.setLatLng(path[i])
+    if (t < 1) frame = requestAnimationFrame(move)
+  }
+  frame = requestAnimationFrame(move)
+})
