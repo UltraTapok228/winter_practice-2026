@@ -1,0 +1,47 @@
+@font-face {
+  font-family: Onest;
+  src: url(assets/onest-cyrillic.woff2);
+  unicode-range: U+0400-052F;
+}
+@font-face {
+  font-family: Onest;
+  src: url(assets/onest-latin.woff2);
+  unicode-range: U+0000-00FF;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; color: #172529; background: #fffaf0;
+  display: grid; grid-template-columns: 322px 1fr;
+  font: 15px Onest, sans-serif;
+}
+aside { padding: 22px; overflow: auto; border-right: 2px solid }
+aside, #map { height: 100dvh }
+#map { background: #f9f5e9 }
+header, footer { font: bold 12px monospace }
+header span, h1 span { float: right; color: #db4220 }
+h1 { font-size: 47px; letter-spacing: -3px; margin: 12px 0 }
+footer { margin-top: 20px }
+section { border-top: 2px solid; padding: 10px 0 }
+h2 { margin: 0 0 7px; font-size: 17px }
+button, select, input {
+  font: inherit; border: 1px solid; padding: 6px 9px;
+  background: transparent; margin: 2px 3px 2px 0;
+  max-width: 100%;
+}
+button { background: #172529; color: white; cursor: pointer }
+button:hover { background: #ba391d }
+button:disabled { opacity: .6 }
+output { display: block; margin-top: 6px; font-size: 13px }
+.label {
+  background: #172529; color: white; border: 0;
+  font: bold 13px Onest; padding: 5px 9px;
+  border-radius: 0; box-shadow: none;
+}
+.label::before { display: none }
+.street { font: bold 10px Onest; text-align: center;
+  letter-spacing: 1.5px; color: #43504b; text-shadow: 0 0 3px white }
+@media (max-width: 730px) {
+  body { display: flex; flex-direction: column-reverse }
+  #map { height: 52dvh }
+  aside { height: auto; border: 0 }
+}
