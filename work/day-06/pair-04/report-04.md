@@ -23,3 +23,6 @@
 function cold(values, limit = 0) {
   return values.filter(v => Number.isFinite(v) && v < limit).length
 }
+
+## Погода
+![alt text](screens/image.png)
